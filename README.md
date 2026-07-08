@@ -24,6 +24,7 @@
 | ✍️ **참여 기능** | 게시판 글쓰기 · 행사 참가신청 · 마감 완료 체크 · 채용 스크랩 (전부 localStorage 영속) |
 | 📚 **지식 베이스** | 법령 47건·122조문 · 교육 12과정 · 뉴스 32건 · 소장 컬렉션 20건 |
 | ♿ **품질** | 전 화면 반응형 · 키보드 내비게이션 · 7가지 테마 · reduced-motion |
+| 🛡️ **안정성** | ErrorBoundary 복구 UI · PWA 설치 지원 · AI 프록시(키 보호·rate limit) |
 
 ## 🚀 시작하기
 
@@ -47,47 +48,63 @@ React CDN 기반 사전 컴파일 버전으로, 오프라인 환경·내부망 �
 
 ## 📦 배포
 
-### Vercel (권장)
+### Vercel (권장 — AI 프록시 포함 zero-config)
 
 ```bash
 npm i -g vercel && vercel
 ```
 
-`vercel.json`이 포함되어 있어 저장소 연결만으로 즉시 배포됩니다.
+`vercel.json` + `api/ai.js`(서버리스 AI 프록시)가 포함되어 저장소 연결만으로 즉시 배포됩니다.
+대시보드 환경변수에 `ANTHROPIC_API_KEY`를 등록하면 AI 기능이 활성화됩니다 (키는 서버에만 존재).
 
-### GitHub Pages
+### Docker (자체 호스팅 · 사내망)
 
-`vite.config.js`의 `base: "./"` 설정으로 하위 경로 배포와 호환됩니다.
-`dist/`를 `gh-pages` 브랜치에 푸시하거나 Actions 워크플로를 확장하세요.
+```bash
+ANTHROPIC_API_KEY=sk-ant-... docker compose up -d
+# → http://localhost:8080  (nginx + Express AI 프록시 풀스택)
+```
+
+### GitHub Pages / 정적 호스팅
+
+`base:"./"` 설정으로 하위 경로 호환. AI는 `VITE_AI_ENDPOINT`로 외부 프록시를 지정하세요.
+
+### 무설치 단일 파일 (오프라인·폐쇄망)
+
+[`standalone/kamp-v3-platform.html`](standalone/kamp-v3-platform.html) 하나를 브라우저로 열면 끝.
+
+> 상세: [docs/DEPLOY.md](docs/DEPLOY.md) · 구조: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 
 ## 🗂️ 프로젝트 구조
 
 ```
 kamp-v3/
 ├─ src/
-│  ├─ main.jsx            # 엔트리 (storage shim + 전역 CSS 로드)
-│  ├─ App.jsx             # KAMP3 메인 컴포넌트 (36개 탭)
-│  ├─ data/core.jsx       # 데이터·유틸·공통 UI 코어 (54개 export)
-│  ├─ lib/storage.js      # localStorage 기반 storage shim (kamp3: prefix)
-│  └─ index.css
-├─ standalone/            # 무설치 단일 HTML 배포판
-├─ scripts/split.cjs      # 단일파일 → 모듈 마이그레이션 도구 (기록)
-├─ docs/                  # 기능 명세서
-├─ .github/workflows/     # CI (빌드 검증)
-└─ vercel.json
+│  ├─ main.jsx              # 엔트리 (ErrorBoundary + storage shim)
+│  ├─ App.jsx               # KAMP3 메인 컴포넌트 (36개 탭)
+│  ├─ data/core.jsx         # 데이터·유틸·공통 UI 코어 (54개 export)
+│  ├─ components/           # ErrorBoundary 등
+│  └─ lib/storage.js        # localStorage shim (kamp3: prefix)
+├─ api/ai.js                # Vercel 서버리스 AI 프록시
+├─ server/                  # 자체호스팅 Express AI 프록시 (+Dockerfile)
+├─ public/                  # PWA manifest · 아이콘
+├─ standalone/              # 무설치 단일 HTML 배포판
+├─ scripts/                 # split.cjs(마이그레이션) · smoke.cjs(CI)
+├─ docs/                    # ARCHITECTURE · DEPLOY · 기능명세
+├─ Dockerfile · nginx.conf · docker-compose.yml
+└─ vercel.json · .env.example
 ```
 
 ### 아키텍처 노트
 
 - **`data/core.jsx`** — 기관·법령·뉴스 등 도메인 데이터 + `fI`/`fX` 조회 유틸 + `P`/`B`/`RL` 공통 UI. 테마 전역(`T`)은 ES 모듈 **live binding**으로 App과 동기화되며, 재할당은 `__syncTheme()` 단일 지점으로만 수행합니다.
-- **AI 연동** — `AI.ask()`가 Anthropic Messages API를 호출합니다. 데모 환경(Claude.ai 아티팩트)에서는 키 없이 동작하며, 자체 배포 시 프록시 서버를 두고 엔드포인트를 교체하는 것을 권장합니다.
+- **AI 연동** — `AI.ask()`는 3단 폴백 체인으로 동작합니다: ① `VITE_AI_ENDPOINT` → ② `/api/ai`(동봉 프록시, 키 서버보관) → ③ 직접호출(Claude.ai 아티팩트 환경 전용). 프록시는 필드 화이트리스트·토큰 상한·rate limit을 적용합니다.
 - **영속성** — 모든 사용자 데이터는 `kamp3:pref:*` localStorage 키에 저장되고, 워크스페이스 백업(JSON v3.1)으로 통째 이동 가능합니다.
 
 ## 🧭 로드맵
 
 - [ ] `App.jsx` 탭 단위 코드 스플리팅 (`src/tabs/*.jsx` + lazy)
 - [ ] `npm run build:standalone` — 모듈 → 단일 HTML 재생성 파이프라인
-- [ ] AI 프록시 서버 예제 (`server/` — API 키 보호)
+- [x] AI 프록시 서버 (`api/` Vercel · `server/` Express — API 키 보호)
 - [ ] i18n (EN) · 데이터 스키마 문서화 · E2E 테스트(Playwright) CI 편입
 
 ## 🤝 기여

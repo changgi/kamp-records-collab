@@ -1,0 +1,11 @@
+{
+  "name": "KAMP v3 — 한국 기록관리 AI 플랫폼",
+  "short_name": "KAMP v3",
+  "description": "한국 공공기록관리 기관 통합 분석 대시보드",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#070B14",
+  "theme_color": "#7C3AED",
+  "lang": "ko",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

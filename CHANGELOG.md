@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.2.0] — 프로덕션 보강 (아키텍처·인프라·서버)
+### Added
+- AI 프록시 2종: `api/ai.js`(Vercel 서버리스) · `server/`(Express, rate limit·/healthz)
+- `AI.ask()` 3단 엔드포인트 폴백 체인 (VITE_AI_ENDPOINT → /api/ai → 직접호출)
+- ErrorBoundary 복구 UI · PWA(manifest·아이콘) · SEO/OG 메타
+- Docker 풀스택: 멀티스테이지 Dockerfile · nginx(/api 중계·자산 캐시) · docker-compose
+- docs/ARCHITECTURE.md · docs/DEPLOY.md · .env.example · scripts/smoke.cjs
+### Changed
+- CI 강화: 빌드 + 스모크 + 서버 문법 체크
+
 ## [3.1.0] — 모듈 프로젝트 전환
 ### Added
 - Vite + React 18 프로젝트 구조 (`src/` 모듈 분리: core 54개 export)

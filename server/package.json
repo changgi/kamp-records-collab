@@ -1,0 +1,8 @@
+{
+  "name": "kamp-v3-ai-proxy",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": { "start": "node index.js" },
+  "dependencies": { "express": "^4.21.0" }
+}

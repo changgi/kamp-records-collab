@@ -16,11 +16,23 @@ const AI = {
       if (opts.webSearch) {
         body.tools = [{"type":"web_search_20250305","name":"web_search"}];
       }
-      const res = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify(body)
-      });
+      // 엔드포인트 체인: 프록시(/api/ai, 키 서버보관) 우선 → 직접호출 폴백(아티팩트 환경용)
+      const endpoints = [
+        (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_AI_ENDPOINT) || "/api/ai",
+        "https://api.anthropic.com/v1/messages"
+      ];
+      let res = null;
+      for (const ep of endpoints) {
+        try {
+          res = await fetch(ep, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(body)
+          });
+          if (res.status !== 404 && res.status !== 503) break; // 프록시 미배포/미설정 시 다음 후보
+        } catch(_) { res = null; }
+      }
+      if (!res) return null;
       if (!res.ok) {
         const errText = await res.text().catch(()=>"");
         console.error("AI API HTTP "+res.status+":", errText.substring(0,200));

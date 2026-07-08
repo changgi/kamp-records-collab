@@ -1,0 +1,13 @@
+# KAMP v3 — 전체 스택 (프론트 + AI 프록시)
+# 사용: ANTHROPIC_API_KEY=sk-... docker compose up -d  →  http://localhost:8080
+services:
+  web:
+    build: .
+    ports: ["8080:80"]
+    depends_on: [ai]
+    restart: unless-stopped
+  ai:
+    build: ./server
+    environment:
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+    restart: unless-stopped
