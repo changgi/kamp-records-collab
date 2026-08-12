@@ -30,10 +30,12 @@ test("라이트 테마 전환이 반영된다 (live binding)", async ({ page }) 
   const lightBtn = page.getByRole("button", { name: /테마:.*라이트/ });
   await lightBtn.waitFor({ state: "visible" });
   await lightBtn.click();
-  const bg = await page
-    .locator("[role='main']")
-    .evaluate((el) => getComputedStyle(el).backgroundColor);
-  expect(bg).toMatch(/25[0-5]|24[4-9]/);
+  await expect
+    .poll(
+      () => page.locator("[role='main']").evaluate((el) => getComputedStyle(el).backgroundColor),
+      { timeout: 5000 }
+    )
+    .toMatch(/25[0-5]|24[4-9]/);
 });
 
 test("게시판 글 작성·영속·삭제가 동작한다", async ({ page }) => {

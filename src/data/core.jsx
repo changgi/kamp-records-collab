@@ -937,6 +937,8 @@ const EXT_ORGS={
   EDRA_CN:{name:"충남교육청기록원(추진)",icon:"🎓"},EDRA_GN:{name:"경남교육기록원(예정)",icon:"🎓"},
   DMH:{name:"민주화운동기념사업회 사료관",icon:"✊"},NM_GG:{name:"국립경주박물관",icon:"🏺"}};
 const fX=id=>{const i=fI(id);if(i)return i;const e=EXT_ORGS[id];return e?{id,name:e.name,icon:e.icon,ext:true}:null;};
+// CSV 수식 인젝션 방지: 셀이 = + - @ 탭/CR로 시작하면 ' 접두 (Excel/Sheets 수식 실행 차단)
+const csvCell=(v)=>{const s=String(v??"");return /^[=+\-@\t\r]/.test(s)?"'"+s:s;};
 
 
 var THEMES = {
@@ -1239,6 +1241,7 @@ function Clock({color}){
 export const __syncTheme = (themeObj, light) => { T = themeObj; isLight = light; };
 
 export {
+  csvCell,
   AI,
   STORE,
   AI_CACHE,

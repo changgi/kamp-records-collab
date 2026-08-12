@@ -6,8 +6,12 @@ services:
     ports: ["8080:80"]
     depends_on: [ai]
     restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
   ai:
     build: ./server
     environment:
       - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - CORS_ORIGIN=${CORS_ORIGIN:-}
     restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    # ai 서비스는 외부 포트 미노출 — nginx를 통해서만 접근

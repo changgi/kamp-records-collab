@@ -26,7 +26,7 @@
 | ✍️ **참여 기능** | 게시판 글쓰기 · 행사 참가신청 · 마감 완료 체크 · 채용 스크랩 (전부 localStorage 영속) |
 | 📚 **지식 베이스** | 법령 47건·122조문 · 교육 12과정 · 뉴스 32건 · 소장 컬렉션 20건 |
 | ♿ **품질** | 전 화면 반응형 · 키보드 내비게이션 · 7가지 테마 · reduced-motion |
-| 🛡️ **안정성** | ErrorBoundary 복구 UI · PWA 설치 지원 · AI 프록시(키 보호·rate limit) |
+| 🛡️ **보안·안정성** | CSP·rate limit·복원 검증·CSV 가드 ([SECURITY.md](SECURITY.md)) · ErrorBoundary · PWA |
 
 ## 🚀 시작하기
 

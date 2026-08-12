@@ -1,5 +1,16 @@
 # Changelog
 
+## [3.4.0] — 보안 하드닝
+### Security
+- AI 프록시: tools 화이트리스트(web_search만) · 메시지 20개/각 8,000자 상한 · Retry-After · 서버리스 rate limit
+- Express: trust proxy(X-Real-IP) · x-powered-by 제거 · CORS_ORIGIN 제한 옵션
+- nginx: limit_req 10r/s · server_tokens off · body 256k · HSTS 가이드
+- Docker: non-root(USER node) · no-new-privileges · ai 서비스 내부망 전용
+- 백업 복원: 파일 512KB 상한 · 필드 화이트리스트 · 개수/길이 상한 · 테마 hasOwnProperty 검증(프로토타입 우회 차단)
+- CSV 수식 인젝션 가드(csvCell) 3곳 · SECURITY.md · CI npm audit(critical 차단)
+### Fixed
+- E2E 테마 케이스 레이스 컨디션 → expect.poll 대기
+
 ## [3.3.0] — 성능·보안·품질 보강
 ### Added
 - Playwright E2E 스위트 4케이스 (렌더·팔레트 이동·테마 전환·게시판 CRUD) + CI e2e job

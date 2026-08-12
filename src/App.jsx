@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import {
   __syncTheme,
+  csvCell,
   AI,
   STORE,
   AI_CACHE,
@@ -85,7 +86,7 @@ export default function KAMP3(){
         blob=new Blob([JSON.stringify(rows,null,2)],{type:"application/json"});fn="KAMP_기관데이터.json";
       }else{
         const head=Object.keys(rows[0]).join(",");
-        const body=rows.map(r=>Object.values(r).map(v=>typeof v==="string"&&v.includes(",")?'"'+v+'"':v).join(",")).join("\n");
+        const body=rows.map(r=>Object.values(r).map(v=>{const c=csvCell(v);return typeof c==="string"&&c.includes(",")?'"'+c+'"':c;}).join(",")).join("\n");
         blob=new Blob(["\uFEFF"+head+"\n"+body],{type:"text/csv;charset=utf-8"});fn="KAMP_기관데이터.csv";
       }
       const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=fn;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -563,24 +564,45 @@ export default function KAMP3(){
     }catch(e){toast("백업에 실패했습니다","error");}
   };
   const importWorkspace=(file)=>{
+    if(file&&file.size>512*1024){toast("백업 파일이 너무 큽니다 (최대 512KB)","error");return;}
+    // ── 복원 sanitizer: 문자열 상한·필드 화이트리스트·개수 상한 ──
+    const _s=(v,max)=>typeof v==="string"?v.slice(0,max):"";
+    const _sArr=(a,n,max)=>Array.isArray(a)?a.filter(x=>typeof x==="string").slice(0,n).map(x=>x.slice(0,max)):null;
+    const _idArr=(a,n)=>Array.isArray(a)?a.filter(x=>typeof x==="string"||typeof x==="number").slice(0,n):null;
+    const _post=(p)=>p&&typeof p==="object"?{id:_s(String(p.id),40),cat:_s(p.cat,20),from:"MY",mine:true,title:_s(p.title,120),date:_s(p.date,10),replies:0,status:_s(p.status,20)||"게시됨",content:_s(p.content,2000),responders:[]}:null;
+    const _job=(j)=>j&&typeof j==="object"?{id:_s(String(j.id),40),title:_s(j.title,120),org:_s(j.org,60),deadline:_s(j.deadline,10),status:_s(j.status,20)}:null;
     const reader=new FileReader();
     reader.onload=(e)=>{
       try{
         const data=JSON.parse(e.target.result);
         if(data._type!=="KAMP3_WORKSPACE"){toast("올바른 KAMP 백업 파일이 아닙니다","error");return;}
-        if(Array.isArray(data.bookmarks)){setBookmarks(data.bookmarks);localStorage.setItem("kamp3:pref:bookmarks",JSON.stringify(data.bookmarks));}
-        if(data.notes&&typeof data.notes==="object"){setInstNotes(data.notes);localStorage.setItem("kamp3:pref:notes",JSON.stringify(data.notes));}
-        if(Array.isArray(data.favs)){setFavTabs(data.favs);localStorage.setItem("kamp3:pref:favs",JSON.stringify(data.favs));}
-        if(Array.isArray(data.compare)){setCompareCart(data.compare);localStorage.setItem("kamp3:pref:compare",JSON.stringify(data.compare));}
-        if(Array.isArray(data.posts)){setMyPosts(data.posts);localStorage.setItem("kamp3:pref:posts",JSON.stringify(data.posts));}
-        if(Array.isArray(data.myevents)){setMyEvents(data.myevents);localStorage.setItem("kamp3:pref:myevents",JSON.stringify(data.myevents));}
-        if(Array.isArray(data.donedl)){setDoneDL(data.donedl);localStorage.setItem("kamp3:pref:donedl",JSON.stringify(data.donedl));}
-        if(Array.isArray(data.savedjobs)){setSavedJobs(data.savedjobs);localStorage.setItem("kamp3:pref:savedjobs",JSON.stringify(data.savedjobs));}
+        const bookmarks2=_idArr(data.bookmarks,100);
+        if(bookmarks2){setBookmarks(bookmarks2);localStorage.setItem("kamp3:pref:bookmarks",JSON.stringify(bookmarks2));}
+        if(data.notes&&typeof data.notes==="object"&&!Array.isArray(data.notes)){
+          const notes2={};Object.keys(data.notes).slice(0,100).forEach(k=>{notes2[_s(k,40)]=_s(data.notes[k],1000);});
+          setInstNotes(notes2);localStorage.setItem("kamp3:pref:notes",JSON.stringify(notes2));
+        }
+        const favs2=_sArr(data.favs,30,40);
+        if(favs2){setFavTabs(favs2);localStorage.setItem("kamp3:pref:favs",JSON.stringify(favs2));}
+        const compare2=_idArr(data.compare,8);
+        if(compare2){setCompareCart(compare2);localStorage.setItem("kamp3:pref:compare",JSON.stringify(compare2));}
+        if(Array.isArray(data.posts)){
+          const posts2=data.posts.slice(0,200).map(_post).filter(Boolean);
+          setMyPosts(posts2);localStorage.setItem("kamp3:pref:posts",JSON.stringify(posts2));
+        }
+        const myevents2=_sArr(data.myevents,100,200);
+        if(myevents2){setMyEvents(myevents2);localStorage.setItem("kamp3:pref:myevents",JSON.stringify(myevents2));}
+        const donedl2=_idArr(data.donedl,500);
+        if(donedl2){setDoneDL(donedl2);localStorage.setItem("kamp3:pref:donedl",JSON.stringify(donedl2));}
+        if(Array.isArray(data.savedjobs)){
+          const jobs2=data.savedjobs.slice(0,200).map(_job).filter(Boolean);
+          setSavedJobs(jobs2);localStorage.setItem("kamp3:pref:savedjobs",JSON.stringify(jobs2));
+        }
         if(data.settings&&typeof data.settings==="object"){
           const s=data.settings;
-          if(s.theme){setThemeId(s.theme);localStorage.setItem("kamp3:pref:theme",s.theme);}
+          if(typeof s.theme==="string"&&Object.prototype.hasOwnProperty.call(THEMES,s.theme)){setThemeId(s.theme);localStorage.setItem("kamp3:pref:theme",s.theme);}
           if(typeof s.grid==="boolean"){setShowGrid(s.grid);localStorage.setItem("kamp3:pref:grid",s.grid?"on":"off");}
-          if(s.menu){setMenuStyle(s.menu);localStorage.setItem("kamp3:pref:menu",s.menu);}
+          if(typeof s.menu==="string"&&["pills","underline","flat","round","minimal"].includes(s.menu)){setMenuStyle(s.menu);localStorage.setItem("kamp3:pref:menu",s.menu);}
           if(typeof s.fs==="number"&&s.fs>0&&s.fs<=5){setFontScale(s.fs);localStorage.setItem("kamp3:pref:fs",String(s.fs));}
           if(typeof s.compact==="boolean"){setHeaderCompact(s.compact);localStorage.setItem("kamp3:pref:compact",s.compact?"on":"off");}
           if(typeof s.anim==="boolean"){setAnimEnabled(s.anim);localStorage.setItem("kamp3:pref:anim",s.anim?"on":"off");}
@@ -1494,7 +1516,7 @@ export default function KAMP3(){
                   const sorted=[...filtered].sort((a,b)=>{if(sortBy==="name")return (a.name||"").localeCompare(b.name);if(sortBy==="est")return a.est-b.est;if(sortBy==="staff")return b.staff-a.staff;if(sortBy==="budget")return b.budget-a.budget;return getAvg(b)-getAvg(a);});
                   const head=["기관명","유형","지역","종합점수","디지털화","보존관리","접근성","교육","소장량","직원","예산(억)","설립연도"];
                   const lines=[head.join(",")];
-                  sorted.forEach(i=>{lines.push([i.name,ORG_TYPES[i.type]?.name||i.type,i.region,getAvg(i),i.digital,i.preservation,i.access,i.education,String(i.holdings).replace(/,/g,""),i.staff,i.budget,i.est].join(","));});
+                  sorted.forEach(i=>{lines.push([i.name,ORG_TYPES[i.type]?.name||i.type,i.region,getAvg(i),i.digital,i.preservation,i.access,i.education,String(i.holdings).replace(/,/g,""),i.staff,i.budget,i.est].map(csvCell).join(","));});
                   const csv="\uFEFF"+lines.join("\n");
                   const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
                   const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=`KAMP_기관목록_${new Date().toISOString().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -4722,7 +4744,7 @@ export default function KAMP3(){
                       try{
                         const head=["지표",...items.map(i=>i.name)];
                         const lines=[head.join(",")];
-                        rows.forEach(r=>{const vals=items.map(i=>{const v=r.fn(i);return typeof r.fmt==="function"?String(r.fmt(v)).replace(/,/g,""):v;});lines.push([r.l,...vals].join(","));});
+                        rows.forEach(r=>{const vals=items.map(i=>{const v=r.fn(i);return typeof r.fmt==="function"?String(r.fmt(v)).replace(/,/g,""):v;});lines.push([r.l,...vals].map(csvCell).join(","));});
                         const csv="\uFEFF"+lines.join("\n");
                         const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
                         const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=`KAMP_기관비교_${new Date().toISOString().slice(0,10)}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
