@@ -8,6 +8,8 @@
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
+**[English](README.en.md)** available.
+
 전국 공공기록관리 기관의 역량(디지털화·보존·접근성·교육)을 다차원으로 시각화하고,
 비교·진단·법령·교육·채용까지 기록관리 실무의 전 주기를 하나의 대시보드에서 다룹니다.
 

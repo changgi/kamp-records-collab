@@ -5,6 +5,19 @@ import express from "express";
 const app = express();
 app.use(express.json({ limit: "256kb" }));
 
+// 보안·CORS 헤더 (프록시 단독 노출 시 대비)
+app.use((_req, res, next) => {
+  res.set({
+    "X-Content-Type-Options": "nosniff",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Access-Control-Allow-Origin": process.env.CORS_ORIGIN || "*",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Allow-Methods": "POST, GET, OPTIONS",
+  });
+  next();
+});
+app.options("/api/ai", (_req, res) => res.sendStatus(204));
+
 // 간단한 IP당 분당 요청 제한 (남용 방지)
 const hits = new Map();
 app.use((req, res, next) => {

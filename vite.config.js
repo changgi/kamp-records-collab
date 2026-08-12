@@ -10,7 +10,12 @@ export default defineConfig({
     chunkSizeWarningLimit: 1500,
     rollupOptions: {
       output: {
-        manualChunks: { react: ["react", "react-dom"] }
+        // 캐시 전략: 프레임워크/도메인데이터/앱로직을 분리해
+        // 앱 수정 시에도 react·core 청크는 브라우저 캐시 재사용
+        manualChunks(id) {
+          if (id.includes("node_modules")) return "react";
+          if (id.includes("src/data/core")) return "core";
+        }
       }
     }
   },

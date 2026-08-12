@@ -1,6 +1,6 @@
 {
   "name": "kamp-v3",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "description": "KAMP v3 — Korea Archives Management Platform. 한국 공공기록관리 기관 통합 분석 대시보드",
   "type": "module",
   "license": "MIT",
@@ -14,13 +14,15 @@
     "preview": "vite preview",
     "lint": "echo 'lint placeholder'",
     "serve:ai": "node server/index.js",
-    "smoke": "node scripts/smoke.cjs"
+    "smoke": "node scripts/smoke.cjs",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.62.1",
     "@vitejs/plugin-react": "^4.3.4",
     "vite": "^6.0.0"
   },

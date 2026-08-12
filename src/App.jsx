@@ -990,7 +990,7 @@ export default function KAMP3(){
                   <div style={{fontSize:9,fontWeight:600,color:T.textSub,marginBottom:6}}>🎨 테마</div>
                   <div style={{display:"grid",gridTemplateColumns:gc("repeat(4,1fr)"),gap:4,marginBottom:14}}>
                     {Object.values(THEMES).map(tm=>(
-                      <span key={tm.id} onClick={()=>switchTheme(tm.id)} style={{cursor:"pointer",fontSize:8,padding:"5px 4px",borderRadius:6,background:themeId===tm.id?T.accent+"30":T.card,border:themeId===tm.id?"1.5px solid "+T.accent:"1px solid "+T.cardBorder,color:themeId===tm.id?T.accent:T.textSub,fontWeight:themeId===tm.id?700:400,textAlign:"center",transition:"all 0.2s"}}>{tm.name}</span>
+                      <span key={tm.id} role="button" tabIndex={0} aria-label={"테마: "+tm.name} aria-pressed={themeId===tm.id} onClick={()=>switchTheme(tm.id)} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();switchTheme(tm.id);}}} style={{cursor:"pointer",fontSize:8,padding:"5px 4px",borderRadius:6,background:themeId===tm.id?T.accent+"30":T.card,border:themeId===tm.id?"1.5px solid "+T.accent:"1px solid "+T.cardBorder,color:themeId===tm.id?T.accent:T.textSub,fontWeight:themeId===tm.id?700:400,textAlign:"center",transition:"all 0.2s"}}>{tm.name}</span>
                     ))}
                   </div>
 

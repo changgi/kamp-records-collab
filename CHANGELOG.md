@@ -1,5 +1,15 @@
 # Changelog
 
+## [3.3.0] — 성능·보안·품질 보강
+### Added
+- Playwright E2E 스위트 4케이스 (렌더·팔레트 이동·테마 전환·게시판 CRUD) + CI e2e job
+- GitHub Pages 자동 배포 워크플로 (`deploy-pages.yml`)
+- README.en.md (영문) · 테마 스와치 접근성 (role/aria-pressed/키보드)
+### Changed
+- 번들 3분할 청크 (react 46 + core 42 + app 173 gzip) — 캐시 효율 개선
+- 보안 헤더 3면 적용: nginx CSP·nosniff·frame-deny / Vercel headers / Express CORS
+- 폰트 preconnect
+
 ## [3.2.0] — 프로덕션 보강 (아키텍처·인프라·서버)
 ### Added
 - AI 프록시 2종: `api/ai.js`(Vercel 서버리스) · `server/`(Express, rate limit·/healthz)
