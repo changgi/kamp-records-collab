@@ -7,3 +7,9 @@ dist/
 .vercel
 test-results/
 playwright-report/
+
+# secrets
+private/
+*.pem
+*.key
+secrets.*

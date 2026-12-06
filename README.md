@@ -3,7 +3,7 @@
 > **한국 공공기록관리 기관 통합 분석 대시보드**
 > 50개 기관 · 36개 기능 탭 · AI 분석 27곳 · 서버리스 단일 배포
 
-[![CI](https://github.com/changgi/kamp-v3/actions/workflows/ci.yml/badge.svg)](https://github.com/changgi/kamp-v3/actions)
+[![CI](https://github.com/changgi/kamp-records-collab/actions/workflows/ci.yml/badge.svg)](https://github.com/changgi/kamp-records-collab/actions)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-green)
@@ -31,8 +31,8 @@
 ## 🚀 시작하기
 
 ```bash
-git clone https://github.com/changgi/kamp-v3.git
-cd kamp-v3
+git clone https://github.com/changgi/kamp-records-collab.git
+cd kamp-records-collab
 npm install
 npm run dev        # http://localhost:5173
 ```
@@ -79,7 +79,7 @@ ANTHROPIC_API_KEY=sk-ant-... docker compose up -d
 ## 🗂️ 프로젝트 구조
 
 ```
-kamp-v3/
+kamp-records-collab/
 ├─ src/
 │  ├─ main.jsx              # 엔트리 (ErrorBoundary + storage shim)
 │  ├─ App.jsx               # KAMP3 메인 컴포넌트 (36개 탭)
@@ -108,6 +108,14 @@ kamp-v3/
 - [ ] `npm run build:standalone` — 모듈 → 단일 HTML 재생성 파이프라인
 - [x] AI 프록시 서버 (`api/` Vercel · `server/` Express — API 키 보호)
 - [ ] i18n (EN) · 데이터 스키마 문서화 · E2E 테스트(Playwright) CI 편입
+
+## 📚 출처 · 계보
+
+- **Claude 웹세션**: 「전세계 기록관리 협력 플랫폼」 (`/chat/60e5bbca-73d9-4666-a3ad-def4e4007838`, 2026-07~08, 32개 메시지)
+  — 세션은 국제 협력 플랫폼에서 출발했고, 최종 산출물은 국내 공공기관 통합 대시보드 **KAMP v3.4.0**입니다.
+- **추출 원본**: 세션 최종 아티팩트 `kamp-v3-project.zip` (2026-08-15, 커밋 5개 포함)
+- **레포화**: 2026-12-06 — 원본 git 히스토리(v3.1→3.4)를 그대로 보존해 옮겼고, 저장소 이름만 `kamp-records-collab`으로 두었습니다.
+- **인수인계**: `CLAUDE.md`(절대규칙 12) + `docs/HANDOFF.md`(작업 이력·검증 상태·로드맵 3건)에 세션에서 밟은 함정이 모두 기록되어 있습니다.
 
 ## 🤝 기여
 
