@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KAMP v3 — 한국 공공기록관리 기관 통합 분석 대시보드</title>
+<meta name="description" content="50개 기관·36개 기능 탭·AI 분석 27곳. 전국 공공기록관리 기관의 역량을 다차원으로 시각화하고 비교·진단·법령·교육·채용까지 한 화면에서 다루는 React 대시보드.">
+<meta name="author" content="송창기">
+<meta property="og:type" content="website">
+<meta property="og:title" content="KAMP v3 — 한국 공공기록관리 기관 통합 분석 대시보드">
+<meta property="og:description" content="50개 기관·36개 기능 탭·AI 분석 27곳. 전국 공공기록관리 기관의 역량을 다차원으로 시각화하고 비교·진단·법령·교육·채용까지 한 화면에서 다루는 React 대시보드.">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#08090c">
+<link rel="icon" href="data:image/svg+xml,data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%237c5cff%27/%3E%3Ctext x=%2732%27 y=%2743%27 font-family=%27monospace%27 font-size=%2730%27 font-weight=%27bold%27 text-anchor=%27middle%27 fill=%27%230a0b0f%27%3EM%3C/text%3E%3C/svg%3E">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --bg:#08090c; --bg2:#0d0f14; --fg:#eef1f6; --muted:#9aa3b2; --line:rgba(255,255,255,.09);
+  --card:rgba(255,255,255,.035); --card2:rgba(255,255,255,.06);
+  --accent:#8b7bff; --accent2:#55d6c2;
+  --mono:ui-monospace,"SFMono-Regular",Menlo,"JetBrains Mono","Cascadia Mono",monospace;
+  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+  --r:20px;
+}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);line-height:1.65;
+  -webkit-font-smoothing:antialiased;word-break:keep-all;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(60vw 55vh at 12% -8%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 62%),
+    radial-gradient(50vw 50vh at 88% 4%, color-mix(in srgb, var(--accent2) 16%, transparent), transparent 60%),
+    radial-gradient(70vw 60vh at 50% 108%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 65%),
+    linear-gradient(180deg,#08090c 0%,#0a0c11 60%,#08090c 100%)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.35;
+  background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),
+                   linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);
+  background-size:64px 64px;mask-image:radial-gradient(circle at 50% 0%,#000 30%,transparent 78%)}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+/* ---------- top bar ---------- */
+.top{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px) saturate(140%);
+  background:rgba(8,9,12,.62);border-bottom:1px solid var(--line)}
+.top .in{display:flex;align-items:center;justify-content:space-between;height:62px;gap:18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:-.02em;font-size:14.5px}
+.brand .mk{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-family:var(--mono);
+  font-size:12px;font-weight:700;color:#0b0c10;background:linear-gradient(135deg,var(--accent),var(--accent2))}
+.brand small{color:var(--muted);font-weight:500;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.nav{display:flex;align-items:center;gap:4px;font-size:13.5px}
+.nav a{padding:8px 12px;border-radius:10px;color:var(--muted);transition:.18s}
+.nav a:hover{color:var(--fg);background:var(--card2)}
+.nav a.gh{color:var(--fg);border:1px solid var(--line);background:var(--card);font-weight:600}
+.nav a.gh:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+@media(max-width:760px){.nav a:not(.gh){display:none}}
+/* ---------- hero ---------- */
+.hero{padding:92px 0 40px;position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);font-size:11.5px;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--muted);
+  border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 14px}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--accent2);box-shadow:0 0 12px var(--accent2)}
+h1{font-size:clamp(38px,6.4vw,74px);line-height:1.03;letter-spacing:-.045em;margin:26px 0 0;font-weight:800}
+h1 .grad{background:linear-gradient(100deg,var(--accent) 5%,var(--accent2) 92%);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+h1 em{font-style:normal;color:var(--muted);font-weight:700}
+.lede{font-size:clamp(15.5px,1.65vw,19px);color:#c3cad6;max-width:62ch;margin:22px 0 0;line-height:1.72}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin:34px 0 0}
+.btn{display:inline-flex;align-items:center;gap:9px;padding:13px 22px;border-radius:12px;font-weight:650;font-size:14.5px;
+  border:1px solid var(--line);background:var(--card);transition:.2s;letter-spacing:-.01em}
+.btn:hover{transform:translateY(-1px);background:var(--card2);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.btn.primary{background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent2) 65%,var(--accent)));
+  color:#0a0b0f;border:none;box-shadow:0 12px 34px -14px var(--accent)}
+.btn .ar{font-family:var(--mono);font-size:12px;opacity:.75}
+/* ---------- stats ---------- */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;margin:58px 0 0;
+  border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--line)}
+.stat{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));padding:22px 22px 20px}
+.stat b{display:block;font-family:var(--mono);font-size:clamp(22px,2.4vw,30px);letter-spacing:-.03em;
+  font-weight:700;background:linear-gradient(160deg,#fff,#b9c3d4);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{display:block;margin-top:6px;font-size:12.5px;color:var(--muted);letter-spacing:.02em}
+/* ---------- sections ---------- */
+section{padding:82px 0 0}
+.shead{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:34px}
+.snum{font-family:var(--mono);font-size:12px;color:var(--accent2);letter-spacing:.18em}
+h2{font-size:clamp(24px,2.9vw,34px);letter-spacing:-.035em;margin:0;font-weight:750;line-height:1.2}
+.shead p{margin:0;color:var(--muted);font-size:14.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(268px,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:26px 24px;background:var(--card);
+  transition:.22s;position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;inset:0;border-radius:var(--r);pointer-events:none;
+  background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 55%);opacity:0;transition:.25s}
+.card:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 38%,var(--line));background:var(--card2)}
+.card:hover::after{opacity:1}
+.card .ic{font-size:19px;width:40px;height:40px;border-radius:11px;display:grid;place-items:center;
+  background:rgba(255,255,255,.05);border:1px solid var(--line);margin-bottom:16px}
+.card h3{margin:0 0 8px;font-size:16.5px;letter-spacing:-.02em;font-weight:700}
+.card p{margin:0;color:var(--muted);font-size:14px;line-height:1.68}
+.card .tag{display:inline-block;margin-top:14px;font-family:var(--mono);font-size:11px;color:var(--accent2);
+  border:1px solid color-mix(in srgb,var(--accent2) 30%,transparent);border-radius:7px;padding:3px 8px}
+/* ---------- split / code ---------- */
+.split{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:start}
+@media(max-width:900px){.split{grid-template-columns:1fr}}
+.panel{border:1px solid var(--line);border-radius:var(--r);background:rgba(255,255,255,.028);overflow:hidden}
+.panel .ph{display:flex;align-items:center;gap:8px;padding:13px 18px;border-bottom:1px solid var(--line);
+  font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.panel .ph b{color:var(--fg);font-weight:600;letter-spacing:.04em}
+.dots{display:flex;gap:5px;margin-right:6px}
+.dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.14)}
+pre{margin:0;padding:20px 18px;overflow-x:auto;font-family:var(--mono);font-size:12.6px;line-height:1.75;color:#cfd7e3}
+pre .c{color:#6f7a8c}
+pre .k{color:var(--accent)}
+pre .s{color:var(--accent2)}
+table{width:100%;border-collapse:collapse;font-size:13.6px}
+th,td{text-align:left;padding:12px 18px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+tbody tr:last-child td{border-bottom:none}
+td:first-child{font-family:var(--mono);font-size:12.5px;color:var(--accent2);white-space:nowrap}
+td b{font-weight:650}
+tbody tr:hover{background:rgba(255,255,255,.028)}
+/* ---------- gallery ---------- */
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:14px}
+.gal a{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0b0d12;transition:.2s;display:block}
+.gal a:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--accent) 45%,var(--line))}
+.gal img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover}
+/* ---------- note ---------- */
+.note{margin:76px 0 0;border:1px solid var(--line);border-radius:var(--r);padding:26px 28px;
+  background:linear-gradient(135deg,rgba(255,255,255,.04),rgba(255,255,255,.015));display:grid;
+  grid-template-columns:auto 1fr;gap:20px;align-items:start}
+.note .shield{font-size:20px;width:42px;height:42px;border-radius:11px;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--accent2) 14%,transparent);border:1px solid color-mix(in srgb,var(--accent2) 28%,transparent)}
+.note h3{margin:0 0 6px;font-size:15.5px;letter-spacing:-.02em}
+.note p{margin:0;color:var(--muted);font-size:13.8px;line-height:1.7}
+.note code{font-family:var(--mono);font-size:12.6px;color:var(--accent2)}
+/* ---------- footer ---------- */
+footer{margin:96px 0 0;border-top:1px solid var(--line);padding:38px 0 52px}
+.fin{display:flex;justify-content:space-between;gap:22px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)}
+.fin a:hover{color:var(--fg)}
+.fin .nx{display:flex;gap:18px;font-family:var(--mono);font-size:12px}
+.fin .nx a{color:var(--muted)}
+.reveal{opacity:0;transform:translateY(14px);animation:up .7s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes up{to{opacity:1;transform:none}}
+.d1{animation-delay:.06s}.d2{animation-delay:.13s}.d3{animation-delay:.2s}.d4{animation-delay:.28s}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+
+:root{--accent:#7c5cff;--accent2:#4ad6ff}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap in">
+  <a class="brand" href="https://changgi.archives.ai.kr"><span class="mk">M</span>송창기 <small>Archive</small></a>
+  <nav class="nav">
+    <a href="#features">기능</a><a href="#stack">구조</a><a href="#start">실행</a>
+    <a class="gh" href="https://github.com/changgi/kamp-records-collab">GitHub ↗</a>
+  </nav>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <span class="eyebrow reveal"><i></i>Claude 웹세션 아카이브 · 공공 기록관리 · 2026-12-06</span>
+    <h1 class="reveal d1">전국 기록관리 기관을,<br><span class="grad">한 화면에서 비교한다</span>.</h1>
+    <p class="lede reveal d2">KAMP는 50개 공공기록관리 기관의 디지털화·보존·접근성·교육 역량을 6각 레이더와 상관관계 산점도, 전국 히트맵으로 펼칩니다. 36개 탭 어디서든 맥락을 아는 AI에게 물을 수 있고, 법령 47건·122조문과 교육 12과정이 함께 들어 있습니다.</p>
+    <div class="actions reveal d3"><a class="btn primary" href="./demo.html">무설치 체험<span class="ar">↗</span></a><a class="btn " href="https://github.com/changgi/kamp-records-collab">GitHub 저장소<span class="ar">↗</span></a></div>
+    <div class="stats reveal d4"><div class="stat"><b>50</b><span>기관</span></div><div class="stat"><b>36</b><span>기능 탭</span></div><div class="stat"><b>27</b><span>AI 분석 지점</span></div><div class="stat"><b>260KB</b><span>gzip 빌드</span></div></div>
+  </section>
+
+  <section id="features">
+    <div class="shead"><span class="snum">01 / FEATURES</span><h2>분석에서 참여까지 한 대시보드</h2><p>기록관리 실무 전 주기를 덮는 7개 영역</p></div>
+    <div class="grid">      <article class="card"><div class="ic">📊</div><h3>분석·시각화</h3><p>6각 레이더, 피어슨 r·회귀선 산점도, 전국 히트맵, 리더보드로 기관 역량을 입체 비교.</p><span class="tag">36 tabs</span></article>
+      <article class="card"><div class="ic">⚖️</div><h3>기관 비교</h3><p>1:1 비교와 비교함 다중 비교표, 최우수 기관 강조, CSV 내보내기.</p><span class="tag">1:1 + 다중</span></article>
+      <article class="card"><div class="ic">🤖</div><h3>AI 어시스턴트</h3><p>탭별 맥락 질의 27곳, 법령 상담, 콘텐츠 생성. 키는 서버(AI 프록시)에만 둡니다.</p><span class="tag">Claude API</span></article>
+      <article class="card"><div class="ic">🗂️</div><h3>워크스페이스</h3><p>북마크·메모·즐겨찾기·비교함·행사 신청·공고 스크랩을 JSON으로 백업·복원.</p><span class="tag">localStorage</span></article>
+      <article class="card"><div class="ic">📚</div><h3>지식 베이스</h3><p>법령 47건 122조문, 교육 12과정, 뉴스 32건, 소장 컬렉션 20건 내장.</p><span class="tag">오프라인</span></article>
+      <article class="card"><div class="ic">🛡️</div><h3>보안·안정성</h3><p>CSP·rate limit·CSV 가드·ErrorBoundary·PWA. 전 화면 반응형과 reduced-motion 지원.</p><span class="tag">SECURITY.md</span></article></div>
+  </section>
+
+  <section id="stack">
+    <div class="shead"><span class="snum">02 / STRUCTURE</span><h2>구조와 규모</h2></div>
+    <div class="split">
+      <div class="panel">
+        <div class="ph"><span class="dots"><i></i><i></i><i></i></span><b>kamp-records-collab/</b></div>
+        <pre>kamp-records-collab/
+├── src/                 # React 18 + Vite 6 (36 탭)
+├── server/              # Express AI 프록시
+├── api/ai.js            # Vercel 서버리스 프록시
+├── standalone/
+│   └── kamp-v3-platform.html   # 무설치 단일 파일
+├── docs/                # ARCHITECTURE · DEPLOY · 기동절차
+├── Dockerfile · nginx.conf
+└── docker-compose.yml   # nginx + Express 풀스택</pre>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="dots"><i></i><i></i><i></i></span><b>기술 스택</b></div>
+        <table><thead><tr><th>구분</th><th>내용</th></tr></thead><tbody><tr><td>프론트</td><td>React 18 · Vite 6 · 36 탭</td></tr><tr><td>백엔드</td><td>Express AI 프록시 · nginx</td></tr><tr><td>배포</td><td>Vercel zero-config · Docker · GitHub Pages</td></tr><tr><td>빌드</td><td>gzip ≈ 260KB</td></tr><tr><td>품질</td><td>7가지 테마 · 키보드 내비 · PWA</td></tr><tr><td>라이선스</td><td>MIT</td></tr></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="start">
+    <div class="shead"><span class="snum">03 / GET STARTED</span><h2>개발 모드 또는 무설치로</h2><p>브라우저만 있으면 demo.html 하나로 동작</p></div>
+    <div class="split">
+      <div class="panel">
+        <div class="ph"><span class="dots"><i></i><i></i><i></i></span><b>terminal</b></div>
+        <pre><span class="c"># 개발 모드</span>
+<span class="k">$</span> npm install
+<span class="k">$</span> npm run dev        # http://localhost:5173
+
+<span class="c"># 프로덕션 빌드</span>
+<span class="k">$</span> npm run build      # dist/ · gzip ≈ 260KB
+
+<span class="c"># Docker 자체 호스팅</span>
+<span class="k">$</span> ANTHROPIC_API_KEY=sk-ant-... docker compose up -d
+<span class="c"># → http://localhost:8080</span></pre>
+      </div>
+      <div class="panel">
+        <div class="ph"><span class="dots"><i></i><i></i><i></i></span><b>배포 경로</b></div>
+        <table><thead><tr><th>환경</th><th>방법</th></tr></thead><tbody><tr><td>Vercel</td><td>저장소 연결만으로 배포 + AI 프록시</td></tr><tr><td>Docker</td><td>nginx + Express 풀스택 · 사내망</td></tr><tr><td>Standalone</td><td>standalone/kamp-v3-platform.html 단일 파일</td></tr><tr><td>환경변수</td><td>ANTHROPIC_API_KEY (서버에만 존재)</td></tr><tr><td>데이터</td><td>기관 데이터 내장 · 사용자 기록은 localStorage</td></tr></tbody></table>
+      </div>
+    </div>
+  </section>
+
+
+
+  <div class="note">
+    <div class="shield">🔒</div>
+    <div>
+      <h3>공개 전 점검</h3>
+      <p>공개 전 전수 스캔에서 실제 키는 없었습니다. AI 키는 <code>ANTHROPIC_API_KEY</code> 환경변수로만 읽고 브라우저로 내려보내지 않습니다. 이 저장소는 <b>public</b>입니다.</p>
+    </div>
+  </div>
+</main>
+<footer><div class="wrap fin">
+  <div>© 2026 송창기 · 국가기록원 공업연구사 · 기록관리 × AI</div>
+  <div class="nx">
+    <a href="https://changgi.archives.ai.kr">포트폴리오</a>
+    <a href="https://github.com/changgi/kamp-records-collab">저장소</a>
+    <a href="https://github.com/changgi/kamp-records-collab/blob/main/README.md">README</a>
+    <a href="https://github.com/changgi">GitHub</a>
+  </div>
+</div></footer>
+</body>
+</html>

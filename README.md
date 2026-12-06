@@ -1,5 +1,7 @@
 # 🏛️ KAMP v3 — Korea Archives Management Platform
 
+> 🔗 **쇼케이스 사이트**: https://kamp-records-collab.archives.ai.kr/ · 저장소는 **public** 입니다.
+
 > **한국 공공기록관리 기관 통합 분석 대시보드**
 > 50개 기관 · 36개 기능 탭 · AI 분석 27곳 · 서버리스 단일 배포
 
