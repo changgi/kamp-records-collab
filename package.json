@@ -13,7 +13,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "echo 'lint placeholder'",
-    "serve:ai": "node server/index.js",
+    "serve:ai": "npm --prefix server start",
     "smoke": "node scripts/smoke.cjs",
     "test:e2e": "playwright test"
   },
