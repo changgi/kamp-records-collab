@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased] — 쇼케이스 편집 톤 (2026-12-11)
+### Changed
+- `docs/index.html` 재작성 — 어두운 글로우·유리 카드·알약 배지·이모지를 걷어내고 세리프 제목·헤어라인·모노 라벨·단일 액센트로. 포트폴리오 허브 토큰 사용.
+- 외부 요청 0 — 'Google Fonts' 링크 없이 `docs/fonts/` 자체 호스팅(Noto Serif KR 추가). 라이브 기준 외부 호스트 요청 0.
+- 공유 카드 — `canonical`·`og:url`·`og:image`(1200×630)·`twitter:card` 추가.
+- 크로스링크 — `전시장 218점`(hub)·`구조도 3장`(architecture.html) 푸터에 연결.
+- `docs/demo.html` — 로딩 화면의 그림문자와 이모지 파비콘을 K 워드마크로. 앱 내부 기관·분류 아이콘 데이터는 제품 UI라 그대로 둔다.
+- 푸터 버전 `쇼케이스 v1.1 · 2026-12-11`.
+
 ## [3.4.0] — 보안 하드닝
 ### Security
 - AI 프록시: tools 화이트리스트(web_search만) · 메시지 20개/각 8,000자 상한 · Retry-After · 서버리스 rate limit
