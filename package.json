@@ -15,7 +15,8 @@
     "lint": "echo 'lint placeholder'",
     "serve:ai": "npm --prefix server start",
     "smoke": "node scripts/smoke.cjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:guard": "node --test tests/origin-guard.test.mjs tests/ai-proxy.test.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",

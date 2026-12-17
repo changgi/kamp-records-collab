@@ -1,15 +1,30 @@
 // KAMP v3 — Vercel Serverless AI Proxy (하드닝판)
 // 설정: Vercel 환경변수 ANTHROPIC_API_KEY
+// 출처: CORS_ORIGIN 을 주지 않으면 같은 출처만 — 남의 사이트가 이 프록시로 토큰을 쓰지 못한다.
+import { decideOrigin, isJsonRequest, parseAllowedOrigins } from "../shared/origin-guard.mjs";
+
 const ALLOWED_TOOLS = new Set(["web_search_20250305"]); // 클라이언트 임의 도구 차단
 const hits = new Map(); // 인스턴스 단위 best-effort rate limit
 
 export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", process.env.CORS_ORIGIN || "*");
+  const verdict = decideOrigin({
+    origin: req.headers.origin,
+    host: req.headers.host,
+    allowed: parseAllowedOrigins(process.env.CORS_ORIGIN),
+  });
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
+  res.setHeader("Vary", "Origin");
   res.setHeader("X-Content-Type-Options", "nosniff");
+  if (verdict.echo) res.setHeader("Access-Control-Allow-Origin", verdict.echo);
+  if (!verdict.allow) return res.status(403).json({ error: "origin_not_allowed" });
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
+
+  // 브라우저의 단순 폼 전송(text/plain·form-urlencoded)은 받지 않는다 — CSRF 차단
+  if (!isJsonRequest(req.headers["content-type"])) {
+    return res.status(415).json({ error: "application/json only" });
+  }
 
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) return res.status(503).json({ error: "ANTHROPIC_API_KEY not configured" });
