@@ -16,7 +16,7 @@
     "serve:ai": "npm --prefix server start",
     "smoke": "node scripts/smoke.cjs",
     "test:e2e": "playwright test",
-    "test:guard": "node --test tests/origin-guard.test.mjs tests/ai-proxy.test.mjs"
+    "test:guard": "node --test guard-tests/origin-guard.test.mjs guard-tests/ai-proxy.test.mjs"
   },
   "dependencies": {
     "react": "^18.3.1",
