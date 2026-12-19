@@ -14,6 +14,14 @@ jobs:
       - run: npm run smoke
       - name: AI proxy syntax check
         run: node --check server/index.js && node --check api/ai.js
+      - name: 보안 회귀 시험용 서버 의존성 설치 (express)
+        run: npm --prefix server ci --no-audit --no-fund
+      - name: 보안 회귀 시험 (출처 가드 · AI 프록시)
+        run: npm run test:guard
+      - name: 게이트 자기시험 (결함 주입 — 실제로 멈추는가)
+        run: python3 scripts/gate_selftest.py
+      - name: 문서–코드 수치 동기화
+        run: python3 scripts/verify_doc_sync.py --gate
       - name: Dependency audit (prod, critical)
         run: npm audit --omit=dev --audit-level=critical
       - uses: actions/upload-artifact@v4
