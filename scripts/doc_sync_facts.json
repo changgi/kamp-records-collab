@@ -1,0 +1,80 @@
+{
+  "version": 1,
+  "updated": "2026-12-19",
+  "note": "문서에 적힌 수치의 '지금 값'과 '지난 값'. 지난 값이 현재 주장으로 남아 있으면 scripts/verify_doc_sync.py 가 잡는다. 값은 README 와 저장소 실물에서 다시 잰 것만 적는다(2026-12-19).",
+  "scan": [
+    "README.md"
+  ],
+  "history_window_lines": 6,
+  "history_markers": [
+    "\\b20\\d{2}-\\d{2}-\\d{2}\\b",
+    "\\b20\\d{2}\\.\\s?\\d{2}\\.\\s?\\d{2}\\b",
+    "\\b20\\d{2}년\\s?\\d{1,2}월",
+    "\\b[0-9a-f]{7,40}\\b"
+  ],
+  "keep_marker": "doc-sync:keep",
+  "exempt_files": {},
+  "history_files": {},
+  "facts": [
+    {
+      "id": "version",
+      "project": "kamp-records-collab",
+      "label": "버전(package.json)",
+      "value": "3.4.0",
+      "as_of": "2026-12-19",
+      "source": "README 「KAMP v3.4.0」 ↔ package.json version = 3.4.0",
+      "stale": [
+        "KAMP v3.3.0",
+        "KAMP v3.2.0",
+        "KAMP v3.1.0"
+      ],
+      "severity": "fail",
+      "why": "버전을 올리면 README 의 버전 표기가 옛 값으로 남는다.",
+      "probe": {
+        "kind": "json_value",
+        "path": "package.json",
+        "field": "version"
+      }
+    },
+    {
+      "id": "institutions",
+      "project": "kamp-records-collab",
+      "label": "수록 기관 수",
+      "value": "50",
+      "as_of": "2026-12-19",
+      "source": "README 「50개 기관」 ↔ src/data/core.jsx INSTITUTIONS 의 mk(...) 항목 = 50",
+      "stale": [
+        "48개 기관",
+        "45개 기관",
+        "40개 기관"
+      ],
+      "severity": "fail",
+      "why": "INSTITUTIONS 에 기관을 더하거나 빼면서 README 수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "regex_count",
+        "path": "src/data/core.jsx",
+        "pattern": "(?m)^\\s*mk\\("
+      }
+    },
+    {
+      "id": "guard-tests",
+      "project": "kamp-records-collab",
+      "label": "보안 회귀 시험 수 (guard-tests)",
+      "value": "6",
+      "as_of": "2026-12-19",
+      "source": "README 게이트 절의 「보안 회귀 시험 6개」 ↔ guard-tests/*.test.mjs 의 test( = 출처 가드 5 + AI 프록시 1 = npm run test:guard 6 통과",
+      "stale": [
+        "보안 회귀 시험 5개",
+        "보안 회귀 시험 4개",
+        "보안 회귀 시험 7개"
+      ],
+      "severity": "fail",
+      "why": "시험을 더하거나 지우면서 README 수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "command",
+        "command": "{py} -c \"import pathlib,re;print(sum(len(re.findall(r'(?m)^test\\\\(', p.read_text(encoding='utf-8'))) for p in sorted(pathlib.Path('guard-tests').glob('*.mjs'))))\"",
+        "timeout": 30
+      }
+    }
+  ]
+}

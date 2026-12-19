@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "_note": "게이트 결함 주입 자기시험 스펙 — kamp-records-collab. '결함이 있을 때 빨강 / 없을 때 초록'을 한 쌍으로 둔다. 실행: python3 scripts/gate_selftest.py (scripts/ 기준 ../ 가 저장소 뿌리). 실측(2026-12-19): npm run test:guard(node --test guard-tests/*.test.mjs) 6 통과 — server/index.js 가 express 를 쓰므로 서버 의존성 설치(npm --prefix server ci) 뒤에 돈다.",
+  "root": "..",
+  "timeout": 120,
+  "cases": [
+    {
+      "id": "clean-tests",
+      "why": "망가뜨리지 않은 상태에서 보안 회귀 시험 6개(출처 가드 5 + AI 프록시 1)가 초록인가",
+      "mutations": [],
+      "gate": "npm run test:guard",
+      "expect": { "exit": "zero" }
+    },
+    {
+      "id": "origin-cross-allow",
+      "why": "남의 출처(cross-origin)를 출처 판정이 허용하게 되면 출처 가드 시험이 0이 아닌 코드로 멈추는가 — 열린 프록시(CWE-942) 회귀",
+      "mutations": [
+        { "file": "shared/origin-guard.mjs", "find": "return { allow: false, echo: null, reason: \"cross-origin\" };", "replace": "return { allow: true, echo: norm, reason: \"same-origin\" };" }
+      ],
+      "gate": "npm run test:guard",
+      "expect": { "exit": "nonzero" }
+    },
+    {
+      "id": "csrf-content-type-open",
+      "why": "본문 검사가 JSON 이 아닌 본문(text/plain 단순 폼 전송 = CSRF)도 통과시키게 되면 시험이 멈추는가",
+      "mutations": [
+        { "file": "shared/origin-guard.mjs", "find": "return /^application\\/json\\b/i.test(String(contentType || \"\").split(\";\")[0].trim());", "replace": "return true;" }
+      ],
+      "gate": "npm run test:guard",
+      "expect": { "exit": "nonzero" }
+    },
+    {
+      "id": "proxy-skip-403",
+      "why": "Express 프록시가 허용되지 않은 출처를 403 으로 끊지 않게 되면 실제 동작 시험(ai-proxy.test.mjs)이 멈추는가",
+      "mutations": [
+        { "file": "server/index.js", "find": "if (!verdict.allow) return res.status(403).json({ error: \"origin_not_allowed\" });", "replace": "if (false) return res.status(403).json({ error: \"origin_not_allowed\" });" }
+      ],
+      "gate": "npm run test:guard",
+      "expect": { "exit": "nonzero" }
+    }
+  ]
+}

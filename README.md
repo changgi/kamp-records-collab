@@ -111,6 +111,18 @@ kamp-records-collab/
 - [x] AI 프록시 서버 (`api/` Vercel · `server/` Express — API 키 보호)
 - [ ] i18n (EN) · 데이터 스키마 문서화 · E2E 테스트(Playwright) CI 편입
 
+## 🚦 게이트 (자기시험 · 문서 수치)
+
+```bash
+npm --prefix server ci                      # server/index.js(express) 의존성 — 보안 회귀 시험에 필요
+npm run test:guard                          # 보안 회귀 시험 6개 (출처 가드 5 · AI 프록시 1)
+python3 scripts/gate_selftest.py            # 게이트 자기시험 — 결함을 넣어 실제로 멈추는지(4케이스)
+python3 scripts/verify_doc_sync.py --gate   # 문서–코드 수치 동기화 — 지난 값이 현재 주장으로 남으면 실패
+```
+
+`scripts/gate_selftest.json` 이 `npm run test:guard`(보안 회귀 시험 6개)를 결함 주입 대상으로 삼는다(남의 출처 허용 · CSRF 본문 검사 해제 · Express 프록시 403 해제).
+문서 수치는 `scripts/doc_sync_facts.json`(버전 3.4.0 · 기관 50개 · 시험 6개)을 저장소 실물과 대조한다.
+
 ## 📚 출처 · 계보
 
 - **Claude 웹세션**: 「전세계 기록관리 협력 플랫폼」 (`/chat/60e5bbca-73d9-4666-a3ad-def4e4007838`, 2026-07~08, 32개 메시지)
