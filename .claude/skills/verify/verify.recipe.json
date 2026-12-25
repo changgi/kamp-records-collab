@@ -1,0 +1,79 @@
+{
+  "schema": "verify-recipe.v1",
+  "project": "kamp-records-collab",
+  "stack": "react",
+  "build": [
+    "npm ci",
+    "npm --prefix server ci --no-audit --no-fund",
+    "npm run build"
+  ],
+  "launch": {
+    "command": "npm run preview -- --port 4173 --host 127.0.0.1 --strictPort",
+    "port": 4173,
+    "health_url": "http://127.0.0.1:4173/",
+    "ready_timeout_s": 60
+  },
+  "checks": [
+    {
+      "name": "home-200",
+      "command": "curl -s -o /dev/null -w \"%{http_code}\" http://127.0.0.1:4173/",
+      "expect": {
+        "exit_code": 0,
+        "contains": "200"
+      }
+    },
+    {
+      "name": "home-title",
+      "command": "curl -s http://127.0.0.1:4173/ | grep -q 'KAMP v3' && echo KAMP-title-ok",
+      "expect": {
+        "exit_code": 0,
+        "contains": "KAMP-title-ok"
+      }
+    },
+    {
+      "name": "smoke-dist",
+      "command": "npm run smoke",
+      "expect": {
+        "exit_code": 0,
+        "contains": "smoke passed"
+      }
+    },
+    {
+      "name": "proxy-syntax",
+      "command": "node --check server/index.js && node --check api/ai.js",
+      "expect": {
+        "exit_code": 0
+      }
+    },
+    {
+      "name": "guard-tests",
+      "command": "npm run test:guard",
+      "expect": {
+        "exit_code": 0,
+        "contains": "pass 6"
+      }
+    },
+    {
+      "name": "gate-selftest",
+      "command": "python3 scripts/gate_selftest.py",
+      "expect": {
+        "exit_code": 0,
+        "contains": "실패 0"
+      }
+    },
+    {
+      "name": "doc-sync",
+      "command": "python3 scripts/verify_doc_sync.py --gate",
+      "expect": {
+        "exit_code": 0,
+        "contains": "통과"
+      }
+    }
+  ],
+  "budgets": {
+    "ready_ms": 1000,
+    "ci_p90_minutes": 4
+  },
+  "timeout_s": 900,
+  "skip_policy": "fail"
+}
