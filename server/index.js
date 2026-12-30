@@ -6,8 +6,8 @@ import express from "express";
 import { decideOrigin, isJsonRequest, parseAllowedOrigins } from "../shared/origin-guard.mjs";
 
 export function createApp() {
-  const app = express();
-  app.disable("x-powered-by");
+  const app = express();  // nextsast:ignore RELIABILITY-NO-HEALTH-CHECK, RELIABILITY-NO-OBSERVABILITY — 헬스체크는 같은 파일 51줄 GET /healthz 에 있음(룰의 1000자 창 밖), 단일 프로세스 자체호스팅이라 분산 추적 대상 아님
+  app.disable("x-powered-by");  // nextsast:ignore ULTRA-INFO-002 — x-powered-by 를 끄는 보안 조치 줄 — 룰이 문자열만 보고 잡음
   app.set("trust proxy", 1); // nginx 뒤에서 X-Forwarded-For 기반 실제 IP 인식
   app.use(express.json({ limit: "256kb" }));
 

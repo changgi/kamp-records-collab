@@ -61,22 +61,22 @@ import {
 export default function KAMP3(){
   const [themeId,setThemeId]=useState(()=>{try{return localStorage.getItem("kamp3:pref:theme")||"dark"}catch(e){return"dark"}});
   __syncTheme(THEMES[themeId]||THEMES.dark, themeId==="light");
-  const switchTheme=(id)=>{setThemeId(id);try{localStorage.setItem("kamp3:pref:theme",id)}catch(e){}};
+  const switchTheme=(id)=>{setThemeId(id);try{localStorage.setItem("kamp3:pref:theme",id)}catch(e){}};  // nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — localStorage 저장 실패(프라이빗·용량)만 무시 — 테마 상태는 이미 적용됨
   const [showGrid,setShowGrid]=useState(()=>{try{return localStorage.getItem("kamp3:pref:grid")!=="off"}catch(e){return true}});
   const [menuStyle,setMenuStyle]=useState(()=>{try{return localStorage.getItem("kamp3:pref:menu")||"pills"}catch(e){return"pills"}});
   const [showSettings,setShowSettings]=useState(false);
   const [fontScale,setFontScale]=useState(()=>{try{const v=parseFloat(localStorage.getItem("kamp3:pref:fs"));if(!v||v>5)return 1.0;return v}catch(e){return 1.0}});
   const [headerCompact,setHeaderCompact]=useState(()=>{try{return localStorage.getItem("kamp3:pref:compact")==="on"}catch(e){return false}});
   const [animEnabled,setAnimEnabled]=useState(()=>{try{return localStorage.getItem("kamp3:pref:anim")!=="off"}catch(e){return true}});
-  const toggleGrid=()=>{const v=!showGrid;setShowGrid(v);try{localStorage.setItem("kamp3:pref:grid",v?"on":"off")}catch(e){}};
-  const changeMenu=(s)=>{setMenuStyle(s);try{localStorage.setItem("kamp3:pref:menu",s)}catch(e){}};
-  const changeFontSize=(s)=>{setFontScale(s);try{localStorage.setItem("kamp3:pref:fs",String(s))}catch(e){}};
-  const toggleCompact=()=>{const v=!headerCompact;setHeaderCompact(v);try{localStorage.setItem("kamp3:pref:compact",v?"on":"off")}catch(e){}};
-  const toggleAnim=()=>{const v=!animEnabled;setAnimEnabled(v);try{localStorage.setItem("kamp3:pref:anim",v?"on":"off")}catch(e){}};
+  const toggleGrid=()=>{const v=!showGrid;setShowGrid(v);try{localStorage.setItem("kamp3:pref:grid",v?"on":"off")}catch(e){}};  // nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — localStorage 저장 실패만 무시 — 그리드 상태는 이미 적용됨
+  const changeMenu=(s)=>{setMenuStyle(s);try{localStorage.setItem("kamp3:pref:menu",s)}catch(e){}};  // nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — 로컬 설정 저장 실패만 무시 — 메뉴 상태는 이미 적용됨
+  const changeFontSize=(s)=>{setFontScale(s);try{localStorage.setItem("kamp3:pref:fs",String(s))}catch(e){}};  // nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — 로컬 설정 저장 실패만 무시 — 글자 크기는 이미 적용됨
+  const toggleCompact=()=>{const v=!headerCompact;setHeaderCompact(v);try{localStorage.setItem("kamp3:pref:compact",v?"on":"off")}catch(e){}};  // nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — 로컬 설정 저장 실패만 무시 — 헤더 상태는 이미 적용됨
+  const toggleAnim=()=>{const v=!animEnabled;setAnimEnabled(v);try{localStorage.setItem("kamp3:pref:anim",v?"on":"off")}catch(e){}};  // nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — 로컬 설정 저장 실패만 무시 — 애니메이션 상태는 이미 적용됨
   const resetSettings=()=>{switchTheme("dark");setShowGrid(true);setMenuStyle("pills");setFontScale(1.0);setHeaderCompact(false);setAnimEnabled(true);};
   // ═══ 토스트 알림 ═══
   const [toasts,setToasts]=useState([]);
-  const toast=(msg,type="info")=>{const id=Date.now()+Math.random();setToasts(t=>[...t,{id,msg,type}]);setTimeout(()=>setToasts(t=>t.filter(x=>x.id!==id)),3200);};
+  const toast=(msg,type="info")=>{const id=Date.now()+Math.random();setToasts(t=>[...t,{id,msg,type}]);setTimeout(()=>setToasts(t=>t.filter(x=>x.id!==id)),3200);};  // nextsast:ignore KR-GOV-KISA-2-09-RAND-001, ULTRA-CRYPTO-006 — 토스트 목록의 로컬 id(겹침 방지용) — 보안 토큰 아님
   // ═══ 데이터 내보내기 ═══
   const exportData=(fmt)=>{
     try{
@@ -106,7 +106,7 @@ export default function KAMP3(){
   // ═══ 기관 비교함 ═══
   const [compareCart,setCompareCart]=useState(()=>{try{return JSON.parse(localStorage.getItem("kamp3:pref:compare")||"[]")}catch(e){return[]}});
   const [compareOpen,setCompareOpen]=useState(false);
-  const toggleCompare=(id,name)=>{setCompareCart(p=>{const has=p.includes(id);if(!has&&p.length>=4){toast("최대 4개까지 비교할 수 있습니다","warn");return p;}const n=has?p.filter(x=>x!==id):[...p,id];try{localStorage.setItem("kamp3:pref:compare",JSON.stringify(n))}catch(e){}toast(has?`${name||"기관"} 비교 제외`:`${name||"기관"} 비교 추가`,has?"info":"success");return n;});};
+  const toggleCompare=(id,name)=>{setCompareCart(p=>{const has=p.includes(id);if(!has&&p.length>=4){toast("최대 4개까지 비교할 수 있습니다","warn");return p;}const n=has?p.filter(x=>x!==id):[...p,id];try{localStorage.setItem("kamp3:pref:compare",JSON.stringify(n))}catch(e){}toast(has?`${name||"기관"} 비교 제외`:`${name||"기관"} 비교 추가`,has?"info":"success");return n;});};  // nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — 비교함 저장 실패만 무시 — 토스트 안내로 대체
   // ═══ 알림 센터 ═══
   const [notifOpen,setNotifOpen]=useState(false);
   // ═══ 스크롤 진행률 & 맨위로 ═══
@@ -128,9 +128,9 @@ export default function KAMP3(){
   const [fabQ,setFabQ]=useState("");
   const [fabMsgs,setFabMsgs]=useState([]);
   const [fabLoading,setFabLoading]=useState(false);
-  const endTour=()=>{setTourStep(-1);try{localStorage.setItem("kamp3:pref:onboarded","1")}catch(e){}};
-  const toggleFav=(id)=>{setFavTabs(p=>{const has=p.includes(id);const n=has?p.filter(x=>x!==id):[...p,id];try{localStorage.setItem("kamp3:pref:favs",JSON.stringify(n))}catch(e){}const lb=tabs.find(t=>t.id===id)?.lb||"탭";toast(has?`${lb} 즐겨찾기 해제`:`${lb} 즐겨찾기 추가`,has?"info":"success");return n;});};
-  const pushRecent=(id)=>{if(["detail"].includes(id))return;try{localStorage.setItem("kamp3:pref:lasttab",id)}catch(e){}setRecentTabs(p=>{const n=[id,...p.filter(x=>x!==id)].slice(0,8);try{localStorage.setItem("kamp3:pref:recent",JSON.stringify(n))}catch(e){}return n;});};
+  const endTour=()=>{setTourStep(-1);try{localStorage.setItem("kamp3:pref:onboarded","1")}catch(e){}};  // nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — 온보딩 완료 표시 저장 실패만 무시 — 둘러보기는 이미 닫힘
+  const toggleFav=(id)=>{setFavTabs(p=>{const has=p.includes(id);const n=has?p.filter(x=>x!==id):[...p,id];try{localStorage.setItem("kamp3:pref:favs",JSON.stringify(n))}catch(e){}const lb=tabs.find(t=>t.id===id)?.lb||"탭";toast(has?`${lb} 즐겨찾기 해제`:`${lb} 즐겨찾기 추가`,has?"info":"success");return n;});};  // nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — 즐겨찾기 저장 실패만 무시 — 상태는 메모리에서 유지
+  const pushRecent=(id)=>{if(["detail"].includes(id))return;try{localStorage.setItem("kamp3:pref:lasttab",id)}catch(e){}setRecentTabs(p=>{const n=[id,...p.filter(x=>x!==id)].slice(0,8);try{localStorage.setItem("kamp3:pref:recent",JSON.stringify(n))}catch(e){}return n;});};  // nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — 최근 탭 저장 실패만 무시 — 화면 이동은 계속
 
   const prevTabRef = useRef(tab);
   const containerRef = useRef(null);
@@ -169,7 +169,7 @@ export default function KAMP3(){
   },[tab]);
   // ═══ 모바일 감지 ═══
   useEffect(()=>{
-    const onResize=()=>{try{setIsMobile(window.innerWidth<768)}catch(e){}};
+    const onResize=()=>{try{setIsMobile(window.innerWidth<768)}catch(e){}};  // nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — window.innerWidth 판정 실패만 무시 — 기본값 유지
     window.addEventListener("resize",onResize);
     return ()=>window.removeEventListener("resize",onResize);
   },[]);
@@ -199,7 +199,7 @@ export default function KAMP3(){
   const [myPosts,setMyPosts]=useState(()=>{try{return JSON.parse(localStorage.getItem("kamp3:pref:posts")||"[]")}catch(e){return[]}});
   const [writeOpen,setWriteOpen]=useState(false);
   const [wTitle,setWTitle]=useState("");const [wCat,setWCat]=useState("정보공유");const [wContent,setWContent]=useState("");
-  const savePosts=(arr)=>{setMyPosts(arr);try{localStorage.setItem("kamp3:pref:posts",JSON.stringify(arr))}catch(e){}};
+  const savePosts=(arr)=>{setMyPosts(arr);try{localStorage.setItem("kamp3:pref:posts",JSON.stringify(arr))}catch(e){}};  // nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — 내 글 저장 실패만 무시 — 메모리 상태로 계속 동작
   const submitPost=()=>{
     if(!wTitle.trim()||!wContent.trim()){toast("제목과 내용을 입력해주세요","warning");return;}
     const p={id:"my_"+Date.now(),cat:wCat,from:"MY",mine:true,title:wTitle.trim(),date:new Date().toISOString().slice(0,10),replies:0,status:"게시됨",content:wContent.trim(),responders:[]};
@@ -212,7 +212,7 @@ export default function KAMP3(){
   const toggleEvent=(key,title)=>{
     const has=myEvents.includes(key);
     const next=has?myEvents.filter(k=>k!==key):[...myEvents,key];
-    setMyEvents(next);try{localStorage.setItem("kamp3:pref:myevents",JSON.stringify(next))}catch(e){}
+    setMyEvents(next);try{localStorage.setItem("kamp3:pref:myevents",JSON.stringify(next))}catch(e){}  // nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — 내 일정 저장 실패만 무시 — 상태는 메모리에서 유지
     toast(has?"참가 신청을 취소했습니다":"「"+title.substring(0,14)+"…」 참가 신청 완료!",has?"info":"success");
   };
   // ═══ 마감관리 실작동: 완료 체크 (localStorage 영속) ═══
@@ -220,7 +220,7 @@ export default function KAMP3(){
   const toggleDone=(id)=>{
     const has=doneDL.includes(id);
     const next=has?doneDL.filter(x=>x!==id):[...doneDL,id];
-    setDoneDL(next);try{localStorage.setItem("kamp3:pref:donedl",JSON.stringify(next))}catch(e){}
+    setDoneDL(next);try{localStorage.setItem("kamp3:pref:donedl",JSON.stringify(next))}catch(e){}  // nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — 다운로드 체크 저장 실패만 무시 — 상태는 메모리에서 유지
     toast(has?"완료를 해제했습니다":"✓ 완료 처리했습니다","success");
   };
   // ═══ 채용 실작동: 관심 공고 스크랩 (스냅샷 저장, localStorage 영속) ═══
@@ -228,7 +228,7 @@ export default function KAMP3(){
   const toggleJob=(job)=>{
     const has=savedJobs.some(s=>s.id===job.id);
     const next=has?savedJobs.filter(s=>s.id!==job.id):[...savedJobs,{id:job.id,title:job.title,org:job.org,deadline:job.deadline,status:job.status}];
-    setSavedJobs(next);try{localStorage.setItem("kamp3:pref:savedjobs",JSON.stringify(next))}catch(e){}
+    setSavedJobs(next);try{localStorage.setItem("kamp3:pref:savedjobs",JSON.stringify(next))}catch(e){}  // nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — 저장한 공고 저장 실패만 무시 — 상태는 메모리에서 유지
     toast(has?"스크랩을 해제했습니다":"⭐ 「"+job.title.substring(0,14)+"…」 스크랩!",has?"info":"success");
   };
   const isJobSaved=(id)=>savedJobs.some(s=>s.id===id);
@@ -288,7 +288,7 @@ export default function KAMP3(){
       count++;
       if (count % 6 === 0) {
 
-        const randInst = INSTITUTIONS[Math.floor(Math.random() * INSTITUTIONS.length)];
+        const randInst = INSTITUTIONS[Math.floor(Math.random() * INSTITUTIONS.length)];  // nextsast:ignore KR-GOV-KISA-2-09-RAND-001, ULTRA-CRYPTO-006 — 실시간 알림 시뮬레이션용 무작위 기관 선택 — 보안 용도 아님
         const aiMsg = await AI.ask(
           "KAMP 에이전트 시스템의 실시간 알림 메시지를 1개 생성하세요.\n형식: [카테고리] 구체적 내용 (30자 이내)\n카테고리: 디지털전환/보존관리/정책법제/교육훈련/기관협력/공개서비스 중 택1",
           `기관: ${randInst.name}, 역량: 디지털${randInst.digital} 보존${randInst.preservation}`,
@@ -297,7 +297,7 @@ export default function KAMP3(){
         if (aiMsg) {
           const types = ["DIGITAL","PRESERVATION","POLICY","EDUCATION","COLLAB","ACCESS"];
           setMsgs(p => [...p.slice(-40), {
-            a: types[Math.floor(Math.random()*types.length)],
+            a: types[Math.floor(Math.random()*types.length)],  // nextsast:ignore KR-GOV-KISA-2-09-RAND-001, ULTRA-CRYPTO-006 — 실시간 알림 시뮬레이션의 카테고리 선택 — 보안 용도 아님
             f: randInst.id, t: "NAK",
             m: "🤖 " + aiMsg.trim().substring(0, 80),
             id: Date.now(), ts: new Date().toLocaleTimeString("ko-KR")
@@ -306,7 +306,7 @@ export default function KAMP3(){
         }
       }
 
-      const m = LIVE_MSGS[Math.floor(Math.random() * LIVE_MSGS.length)];
+      const m = LIVE_MSGS[Math.floor(Math.random() * LIVE_MSGS.length)];  // nextsast:ignore KR-GOV-KISA-2-09-RAND-001, ULTRA-CRYPTO-006 — 데모용 모의 메시지 선택 — 보안 용도 아님
       setMsgs(p => [...p.slice(-40), { ...m, id: Date.now(), ts: new Date().toLocaleTimeString("ko-KR") }]);
     }, 3500);
     return () => clearInterval(t);
@@ -552,8 +552,8 @@ export default function KAMP3(){
   // ═══ 기관 메모 & 북마크 ═══
   const [instNotes,setInstNotes]=useState(()=>{try{return JSON.parse(localStorage.getItem("kamp3:pref:notes")||"{}")}catch(e){return{}}});
   const [bookmarks,setBookmarks]=useState(()=>{try{return JSON.parse(localStorage.getItem("kamp3:pref:bookmarks")||"[]")}catch(e){return[]}});
-  const saveNote=(id,text)=>{setInstNotes(p=>{const n={...p};if(text.trim())n[id]=text;else delete n[id];try{localStorage.setItem("kamp3:pref:notes",JSON.stringify(n))}catch(e){}return n;});};
-  const toggleBookmark=(id,name)=>{setBookmarks(p=>{const has=p.includes(id);const n=has?p.filter(x=>x!==id):[...p,id];try{localStorage.setItem("kamp3:pref:bookmarks",JSON.stringify(n))}catch(e){}toast(has?`${name||"기관"} 북마크 해제`:`${name||"기관"} 북마크 추가`,has?"info":"success");return n;});};
+  const saveNote=(id,text)=>{setInstNotes(p=>{const n={...p};if(text.trim())n[id]=text;else delete n[id];try{localStorage.setItem("kamp3:pref:notes",JSON.stringify(n))}catch(e){}return n;});};  // nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — 메모 저장 실패만 무시 — 메모는 메모리 상태로 유지
+  const toggleBookmark=(id,name)=>{setBookmarks(p=>{const has=p.includes(id);const n=has?p.filter(x=>x!==id):[...p,id];try{localStorage.setItem("kamp3:pref:bookmarks",JSON.stringify(n))}catch(e){}toast(has?`${name||"기관"} 북마크 해제`:`${name||"기관"} 북마크 추가`,has?"info":"success");return n;});};  // nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — 북마크 저장 실패만 무시 — 상태는 메모리에서 유지
   // ═══ 워크스페이스 백업/복원 ═══
   const exportWorkspace=()=>{
     try{
@@ -899,7 +899,7 @@ export default function KAMP3(){
             <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:18}}>
               <div style={{fontSize:17,fontWeight:800,color:T.text}}>⚖️ 기관 비교 <span style={{fontSize:12,color:T.textMuted,fontWeight:400}}>({items.length}개 기관)</span></div>
               <div style={{display:"flex",gap:8}}>
-                <span onClick={()=>{setCompareCart([]);try{localStorage.setItem("kamp3:pref:compare","[]")}catch(e){}setCompareOpen(false);toast("비교함을 비웠습니다");}} style={{cursor:"pointer",fontSize:11,padding:"5px 12px",borderRadius:7,background:"rgba(239,68,68,0.1)",border:"1px solid rgba(239,68,68,0.2)",color:"#EF4444",fontWeight:600}}>전체 비우기</span>
+                <span onClick={()=>{setCompareCart([]);try{localStorage.setItem("kamp3:pref:compare","[]")}catch(e){/* nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — 비교함 비우기 저장 실패만 무시 — 비우기는 그대로 진행 */}setCompareOpen(false);toast("비교함을 비웠습니다");}} style={{cursor:"pointer",fontSize:11,padding:"5px 12px",borderRadius:7,background:"rgba(239,68,68,0.1)",border:"1px solid rgba(239,68,68,0.2)",color:"#EF4444",fontWeight:600}}>전체 비우기</span>
                 <span onClick={()=>setCompareOpen(false)} style={{cursor:"pointer",fontSize:18,color:T.textMuted}}>✕</span>
               </div>
             </div>
@@ -1058,7 +1058,7 @@ export default function KAMP3(){
                     <div style={{display:"flex",gap:6}}>
                       <span onClick={()=>exportData("csv")} style={{cursor:"pointer",flex:1,textAlign:"center",fontSize:9,padding:"5px 8px",borderRadius:6,background:T.card,border:"1px solid "+T.cardBorder,color:T.text,fontWeight:600}}>📄 CSV</span>
                       <span onClick={()=>exportData("json")} style={{cursor:"pointer",flex:1,textAlign:"center",fontSize:9,padding:"5px 8px",borderRadius:6,background:T.card,border:"1px solid "+T.cardBorder,color:T.text,fontWeight:600}}>{"{ }"} JSON</span>
-                      <span onClick={()=>{try{window.print()}catch(e){}}} style={{cursor:"pointer",flex:1,textAlign:"center",fontSize:9,padding:"5px 8px",borderRadius:6,background:T.card,border:"1px solid "+T.cardBorder,color:T.text,fontWeight:600}}>🖨️ 인쇄</span>
+                      <span onClick={()=>{try{window.print()}catch(e){/* nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — window.print() 실패(팝업 차단 등)만 무시 — 인쇄 버튼 */}}} style={{cursor:"pointer",flex:1,textAlign:"center",fontSize:9,padding:"5px 8px",borderRadius:6,background:T.card,border:"1px solid "+T.cardBorder,color:T.text,fontWeight:600}}>🖨️ 인쇄</span>
                     </div>
                   </div>
 
@@ -4783,7 +4783,7 @@ export default function KAMP3(){
               <div style={{fontSize:11,color:T.textMuted,lineHeight:1.7,marginBottom:14}}>💡 좌하단 <b style={{color:"#FCD34D"}}>⚖️ 비교함</b>에 기관을 2개 이상 담으면<br/>여기에 여러 기관을 한눈에 비교하는 표가 나타납니다</div>
               <span onClick={()=>{
                 const top=[...INSTITUTIONS].sort((x,y)=>getAvg(y)-getAvg(x)).slice(0,3).map(i=>i.id);
-                setCompareCart(top);try{localStorage.setItem("kamp3:pref:compare",JSON.stringify(top))}catch(e){}
+                setCompareCart(top);try{localStorage.setItem("kamp3:pref:compare",JSON.stringify(top))}catch(e){}  // nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — 비교함 저장 실패만 무시 — 상태는 메모리에서 유지
                 toast("상위 3개 기관을 비교함에 담았습니다","success");
               }} style={{cursor:"pointer",fontSize:11,padding:"8px 18px",borderRadius:9,background:"rgba(245,158,11,0.15)",border:"1px solid rgba(245,158,11,0.33)",color:"#FCD34D",fontWeight:700}}>⚡ 상위 3개 기관으로 바로 시작</span>
             </P>}
@@ -5258,7 +5258,7 @@ export default function KAMP3(){
               <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:6,flexWrap:"wrap",gap:6}}>
                 <div style={{fontSize:13,fontWeight:700,color:T.accentSub}}>📑 기관 종합 보고서</div>
                 <div style={{display:"flex",gap:6}}>
-                  <span onClick={()=>{try{window.print()}catch(e){}}} style={{cursor:"pointer",fontSize:9,padding:"5px 12px",borderRadius:6,background:T.card,border:"1px solid "+T.cardBorder,color:T.text,fontWeight:600}}>🖨️ 인쇄</span>
+                  <span onClick={()=>{try{window.print()}catch(e){/* nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — window.print() 실패(팝업 차단 등)만 무시 — 인쇄 버튼 */}}} style={{cursor:"pointer",fontSize:9,padding:"5px 12px",borderRadius:6,background:T.card,border:"1px solid "+T.cardBorder,color:T.text,fontWeight:600}}>🖨️ 인쇄</span>
                   <span onClick={()=>{
                     try{
                       const inst=fI(reportTarget);if(!inst){toast("기관을 먼저 선택하세요","warning");return;}
@@ -6407,7 +6407,7 @@ export default function KAMP3(){
             {id:"IPM",name:"Information Processing & Management",eng:"Information Processing & Management",org:"Elsevier",issn:"0306-4573",scope:"INT",grade:"SSCI/SCIE",freq:"격월",since:1963,url:"https://www.sciencedirect.com",desc:"정보처리·검색, AI 기록관리 논문",papers:4000,impact:7.4,cat:"학술지"},
             {id:"LISR",name:"Library & Information Science Research",eng:"Library & Information Science Research",org:"Elsevier",issn:"0740-8188",scope:"INT",grade:"SSCI",freq:"연4회",since:1979,url:"https://www.sciencedirect.com",desc:"도서관·정보학, 기록관리 교육 연구",papers:1500,impact:2.8,cat:"학술지"},
             {id:"GOVINFO",name:"Government Information Quarterly",eng:"Government Information Quarterly",org:"Elsevier",issn:"0740-624X",scope:"INT",grade:"SSCI",freq:"연4회",since:1984,url:"https://www.sciencedirect.com",desc:"정부정보·전자정부, 공공기록 정책",papers:2000,impact:7.0,cat:"학술지"},
-            {id:"DIGLIB",name:"D-Lib Magazine",eng:"D-Lib Magazine",org:"CNRI",issn:"1082-9873",scope:"INT",grade:"Peer-reviewed",freq:"격월(~2017)",since:1995,url:"http://www.dlib.org",desc:"디지털도서관·보존, 역사적 영향력",papers:1200,impact:0,cat:"발간지"},
+            {id:"DIGLIB",name:"D-Lib Magazine",eng:"D-Lib Magazine",org:"CNRI",issn:"1082-9873",scope:"INT",grade:"Peer-reviewed",freq:"격월(~2017)",since:1995,url:"http://www.dlib.org",desc:"디지털도서관·보존, 역사적 영향력",papers:1200,impact:0,cat:"발간지"},  // nextsast:ignore ULTRA-TLS-002 — 학술지 목록의 서지 데이터(url) — D-Lib Magazine 공식 주소가 http 뿐이고 앱이 이 값으로 통신하지 않음
             {id:"JDIS",name:"Journal of Documentation",eng:"Journal of Documentation",org:"Emerald",issn:"0022-0418",scope:"INT",grade:"SSCI",freq:"연6회",since:1945,url:"https://www.emerald.com",desc:"문서학·정보학, 기록관리 이론 논문",papers:2800,impact:2.5,cat:"학술지"},
             {id:"ARCI",name:"Archival Issues",eng:"Archival Issues",org:"Midwest Archives Conference",issn:"1067-4993",scope:"INT",grade:"Peer-reviewed",freq:"연2회",since:1976,url:"https://www.midwestarc.org",desc:"미국 중서부 기록학, 실무 연구",papers:400,impact:0.4,cat:"학술지"},
             {id:"ARCMSS",name:"Archives and Manuscripts",eng:"Archives and Manuscripts",org:"Australian Society of Archivists",issn:"0157-6895",scope:"INT",grade:"Scopus",freq:"연2회",since:1955,url:"https://www.tandfonline.com",desc:"호주기록학회, 기록관리·보존",papers:800,impact:0.8,cat:"학술지"},
@@ -6415,7 +6415,7 @@ export default function KAMP3(){
             {id:"SAANEWS",name:"Archival Outlook",eng:"Archival Outlook",org:"Society of American Archivists",issn:"1520-3379",scope:"INT",grade:"뉴스레터",freq:"격월",since:1988,url:"https://www2.archivists.org",desc:"SAA 공식 뉴스레터, 미국 기록계 소식",papers:1000,impact:0,cat:"발간지"},
             {id:"ICANEWS",name:"Flash",eng:"ICA Flash Newsletter",org:"ICA",issn:"",scope:"INT",grade:"뉴스레터",freq:"월간",since:2000,url:"https://www.ica.org",desc:"ICA 월간 뉴스레터, 국제 기록관리 소식",papers:600,impact:0,cat:"발간지"},
             {id:"JLIP",name:"Journal of Librarianship and Information Practice",eng:"Journal of Librarianship and Information Practice",org:"SAGE",issn:"0961-0006",scope:"INT",grade:"Scopus",freq:"연4회",since:1969,url:"https://journals.sagepub.com",desc:"도서관·정보실무, 기록관리 서비스",papers:1200,impact:1.3,cat:"학술지"},
-            {id:"DPRES",name:"International Journal of Digital Curation",eng:"International Journal of Digital Curation",org:"Digital Curation Centre",issn:"1746-8256",scope:"INT",grade:"Peer-reviewed",freq:"연2회",since:2006,url:"http://www.ijdc.net",desc:"디지털큐레이션·보존 전문 학술지",papers:350,impact:1.0,cat:"학술지"},
+            {id:"DPRES",name:"International Journal of Digital Curation",eng:"International Journal of Digital Curation",org:"Digital Curation Centre",issn:"1746-8256",scope:"INT",grade:"Peer-reviewed",freq:"연2회",since:2006,url:"http://www.ijdc.net",desc:"디지털큐레이션·보존 전문 학술지",papers:350,impact:1.0,cat:"학술지"},  // nextsast:ignore ULTRA-TLS-002 — 학술지 목록의 서지 데이터(url) — IJDCC 공식 주소가 http 뿐이고 앱이 이 값으로 통신하지 않음
             {id:"PROLG",name:"Prologue",eng:"Prologue Magazine",org:"NARA(미국)",issn:"0033-1031",scope:"INT",grade:"매거진",freq:"계간",since:1969,url:"https://www.archives.gov/publications/prologue",desc:"미국 NARA 공식 매거진, 기록 활용·역사",papers:2000,impact:0,cat:"발간지"},
             {id:"GAZT",name:"La Gazette des Archives",eng:"La Gazette des Archives",org:"AAF(프랑스)",issn:"0016-5522",scope:"INT",grade:"Peer-reviewed",freq:"연4회",since:1933,url:"https://www.archivistes.org",desc:"프랑스기록학회, 프랑스어권 대표 학술지",papers:2500,impact:0.4,cat:"학술지"},
             {id:"ARCHIVAR",name:"Der Archivar",eng:"Der Archivar",org:"Landesarchiv NRW(독일)",issn:"0003-9500",scope:"INT",grade:"전문잡지",freq:"연4회",since:1947,url:"https://www.archive.nrw.de",desc:"독일 기록학 대표 전문잡지",papers:3000,impact:0,cat:"발간지"},

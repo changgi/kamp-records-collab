@@ -17,7 +17,7 @@ export default class ErrorBoundary extends React.Component {
         </p>
         <div style={{display:"flex",gap:10}}>
           <button onClick={()=>location.reload()} style={{padding:"10px 22px",borderRadius:10,border:"none",background:"linear-gradient(135deg,#7C3AED,#3B82F6)",color:"#fff",fontSize:13,fontWeight:700,cursor:"pointer"}}>↺ 새로고침</button>
-          <button onClick={()=>{try{Object.keys(localStorage).filter(k=>k.startsWith("kamp3:")).forEach(k=>localStorage.removeItem(k));}catch(e){} location.reload();}} style={{padding:"10px 22px",borderRadius:10,border:"1px solid #334155",background:"transparent",color:"#94A3B8",fontSize:13,fontWeight:600,cursor:"pointer"}}>데이터 초기화 후 재시작</button>
+          <button onClick={()=>{try{Object.keys(localStorage).filter(k=>k.startsWith("kamp3:")).forEach(k=>localStorage.removeItem(k));}catch(e){/* nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — localStorage 정리 실패만 무시 — 이어서 location.reload() 로 재시작 */} location.reload();}} style={{padding:"10px 22px",borderRadius:10,border:"1px solid #334155",background:"transparent",color:"#94A3B8",fontSize:13,fontWeight:600,cursor:"pointer"}}>데이터 초기화 후 재시작</button>
         </div>
         <pre style={{marginTop:24,fontSize:10,color:"#475569",maxWidth:640,overflow:"auto",whiteSpace:"pre-wrap"}}>{String(this.state.error).slice(0,300)}</pre>
       </div>
