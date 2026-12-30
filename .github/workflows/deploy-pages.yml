@@ -8,7 +8,7 @@ permissions:
   id-token: write
 concurrency: { group: pages, cancel-in-progress: true }
 jobs:
-  deploy:
+  deploy:  # nextsast:ignore RELIABILITY-DEPLOY-NO-ROLLBACK — GitHub Pages 정적 배포 — 배포본이 커밋·아티팩트로 남아 이전 커밋 되돌리기·재실행이 곧 롤백
     environment: { name: github-pages, url: ${{ steps.deployment.outputs.page_url }} }
     runs-on: ubuntu-latest
     steps:
@@ -29,3 +29,4 @@ jobs:
         with: { path: dist }
       - id: deployment
         uses: actions/deploy-pages@v4
+
